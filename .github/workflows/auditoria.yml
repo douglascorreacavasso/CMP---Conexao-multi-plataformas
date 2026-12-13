@@ -1,0 +1,46 @@
+name: Auditoria Spark
+
+on:
+  push:
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verificacao estatica sem dependencia
+        run: |
+          mkdir -p relatorios
+          python .github/verifica_python.py . relatorios/relatorio.txt || true
+          echo "--- resumo ---"
+          head -3 relatorios/relatorio.txt || true
+
+      - name: Sintaxe de todos os .py
+        run: python -m compileall -q . || true
+
+      - name: Sintaxe dos .js (se houver Node)
+        run: |
+          if [ -f package.json ]; then
+            for f in $(find . -name "*.js" -not -path "./node_modules/*" -not -path "./.git/*" | head -200); do
+              node --check "$f" || echo "FALHA: $f"
+            done
+          else
+            echo "sem package.json"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-auditoria
+          path: relatorios/
+          if-no-files-found: ignore
