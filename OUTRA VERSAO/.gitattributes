@@ -1,0 +1,33 @@
+# Normaliza o fim de linha para LF e trata imagens/binários como binários.
+# Sem isso o Git avisa "LF will be replaced by CRLF" a cada arquivo adicionado.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.zip binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+
+# --- normalização de fim de linha (adicionado pelo Spark, 13/12/2026) ---
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.zip binary
+*.rar binary
+*.7z binary
+*.pdf binary
+*.exe binary
+*.dll binary
+*.onnx binary
+*.docx binary
+*.xlsx binary
+# --- fim do bloco ---
