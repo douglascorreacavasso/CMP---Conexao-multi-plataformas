@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CMP - Conexão Multi Plataformas</title>
+<style>
+  :root{--fundo:#0f1218;--painel:#171b24;--texto:#e7eaf1;--fraco:#8b93a7;--linha:#262b38;--acento:#4f8cff;--ok:#2ea36b;--aviso:#c98a1e;--erro:#c0453e}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+  header{padding:12px 16px;background:var(--painel);border-bottom:1px solid var(--linha)}
+  header b{font-size:18px}
+  header span{color:var(--fraco);font-size:12px;margin-left:8px}
+  main{display:grid;grid-template-columns:1fr 380px;gap:14px;padding:14px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  section{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:14px}
+  h2{margin:0 0 10px;font-size:15px;letter-spacing:.3px}
+  label{display:block;font-size:12px;color:var(--fraco);margin:10px 0 4px}
+  input,textarea,select{width:100%;background:#0d1118;color:var(--texto);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font:inherit}
+  textarea{min-height:90px;resize:vertical}
+  button{background:#232a38;color:var(--texto);border:1px solid var(--linha);border-radius:8px;padding:8px 12px;cursor:pointer}
+  button:hover{border-color:var(--acento)}
+  button.principal{background:var(--acento);border-color:var(--acento);color:#fff;font-weight:600}
+  .plataformas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .plat{border:1px solid var(--linha);border-radius:10px;padding:8px 10px;cursor:pointer;user-select:none}
+  .plat.on{border-color:var(--acento);background:rgba(79,140,255,.12)}
+  .plat small{display:block;color:var(--fraco);font-size:11px}
+  .caixa{border:1px solid var(--linha);border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+  .caixa.ok{border-color:var(--ok)} .caixa.aviso{border-color:var(--aviso)} .caixa.erro{border-color:var(--erro)}
+  ul{margin:6px 0 0 18px;padding:0}
+  .fila{font-size:13px}
+  .fila .item{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--linha);padding:6px 0}
+  .pill{font-size:11px;border:1px solid currentColor;border-radius:99px;padding:1px 8px}
+  .pill.agendado{color:var(--acento)} .pill.pronto{color:var(--ok)} .pill.aguardando{color:var(--aviso)}
+  .pe{color:var(--fraco);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><b>CMP</b><span>Conexão Multi Plataformas — uma publicação, várias plataformas</span></header>
+<main>
+  <div>
+    <section>
+      <h2>1. Publicação</h2>
+      <label>Título (para quem usa título)</label>
+      <input id="titulo" placeholder="Ex.: Camiseta tie-dye — compra aqui">
+      <label>Texto / legenda</label>
+      <textarea id="texto" placeholder="Escreva o texto. Produto, link e chamada podem ir aqui."></textarea>
+      <label>Arquivo de vídeo ou imagem (caminho na máquina)</label>
+      <input id="midia" placeholder="E:\VID&A – criar vídeos\saida\video.mp4">
+      <label class="pe">Link do produto (opcional)</label>
+      <input id="link" placeholder="https://...">
+      <div class="caixa" id="limites"></div>
+    </section>
+
+    <section style="margin-top:14px">
+      <h2>2. Plataformas</h2>
+      <div class="plataformas" id="plataformas"></div>
+      <div class="caixa" id="conferencia">Marque as plataformas para ver o que cada uma exige.</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button id="bt-conferir">Conferir</button>
+        <input id="quando" type="datetime-local" style="max-width:230px">
+        <button id="bt-agendar" class="principal">Agendar</button>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>Fila</h2>
+      <div class="fila" id="fila">(vazia)</div>
+      <div style="margin-top:10px"><button id="bt-atualizar">Atualizar</button></div>
+    </section>
+    <section style="margin-top:14px">
+      <h2>Contas</h2>
+      <label>Plataforma</label>
+      <select id="conta-plat"></select>
+      <label>Usuário / conta</label>
+      <input id="conta-usuario" placeholder="@seu_usuario">
+      <div style="margin-top:10px"><button id="bt-conta" class="principal">Salvar conta</button></div>
+      <div class="caixa" id="contas-lista"></div>
+      <p class="pe">Publicar de verdade exige a credencial de cada plataforma. Sem ela, o item fica na fila como "aguardando credencial" — o programa nunca finge que publicou.</p>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

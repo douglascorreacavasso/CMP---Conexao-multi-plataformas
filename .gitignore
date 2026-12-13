@@ -38,3 +38,8 @@ archives/
 Thumbs.db
 desktop.ini
 # --- fim do bloco ---
+
+# programa: dados locais e ambiente
+PROGRAMA_V1/dados/
+PROGRAMA_V1/**/__pycache__/
+*.pyc
