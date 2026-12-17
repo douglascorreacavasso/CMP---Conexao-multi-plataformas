@@ -43,3 +43,5 @@ desktop.ini
 PROGRAMA_V1/dados/
 PROGRAMA_V1/**/__pycache__/
 *.pyc
+instalador_gerado/
+_build_instalador/
