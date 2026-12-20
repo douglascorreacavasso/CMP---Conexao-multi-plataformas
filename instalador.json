@@ -1,7 +1,7 @@
 {
   "app_id": "DouglasCorreaCavasso.CMP",
   "nome": "CMP",
-  "versao": "1.0.0",
+  "versao": "0.1.0",
   "modo": "python",
   "executavel": "CMP.exe",
   "python": {
