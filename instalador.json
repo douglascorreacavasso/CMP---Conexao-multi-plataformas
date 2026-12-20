@@ -1,0 +1,15 @@
+{
+  "app_id": "DouglasCorreaCavasso.CMP",
+  "nome": "CMP",
+  "versao": "1.0.0",
+  "modo": "python",
+  "executavel": "CMP.exe",
+  "python": {
+    "entrada": "PROGRAMA_V1/desktop.py",
+    "requirements": "PROGRAMA_V1/requirements.txt",
+    "janela": true,
+    "dados": ["PROGRAMA_V1/web;web"],
+    "ocultos": ["servidor"]
+  },
+  "teste_fumaca": { "espera_segundos": 20 }
+}
