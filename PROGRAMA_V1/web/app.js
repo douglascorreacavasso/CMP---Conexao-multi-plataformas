@@ -96,6 +96,15 @@
     await carregarContas();
     await carregarFila();
     $('#bt-conferir').onclick = conferir;
+    $('#bt-preflight-neural').onclick = async () => {
+      const el=$('#preflight-neural');el.textContent='Consultando experiências locais…';
+      try {
+        const j=await api('/api/aprendizado/contextual',{publicacao:publicacao()});
+        const d=j.diagnostico;
+        const linhas=(d.previsoes||[]).map(p=>p.plataforma+': '+Math.round(p.probabilidade_preflight*100)+'%');
+        el.textContent='Experimento: '+d.estado+' · '+d.experiencias+' experiências. '+linhas.join(' | ')+'. Não autoriza envio; use Conferir.';
+      } catch(e){el.textContent='Aprendizado indisponível; conferência normal preservada.';}
+    };
     $('#bt-agendar').onclick = agendar;
     $('#bt-atualizar').onclick = carregarFila;
     $('#bt-conta').onclick = async () => {

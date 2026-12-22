@@ -1,0 +1,6 @@
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.234s
+
+OK
+EVIDENCIA_CMP {"n": 160, "base_brier": 0.10985351562499956, "neural_brier": 0.010505425719864738, "rule_brier": 0.0, "base_correct": 140, "neural_correct": 158, "rule_correct": 160, "treino": 320, "rascunhos_treino": 40, "rascunhos_reserva": 20, "capacity": 8, "growth": [], "synthetic": true, "scope": "valida\u00e7\u00e3o de rascunho local, n\u00e3o envio"}

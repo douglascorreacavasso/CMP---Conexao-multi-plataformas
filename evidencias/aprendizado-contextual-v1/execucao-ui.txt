@@ -1,0 +1,1 @@
+UI real: botão experimental absteve sem dados; nenhum item agendado, nenhum erro JavaScript.

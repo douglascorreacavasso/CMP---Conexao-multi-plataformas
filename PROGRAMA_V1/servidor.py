@@ -20,6 +20,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from uso_do_grafo import UsoDoGrafo
+import aprendizado_contextual as contexto
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(AQUI, "web")
@@ -199,6 +200,11 @@ class Tratador(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "erro": "informe o dia e a hora"}, 400)
             conf = conferir(pub)
             aprender_agendamento(pub, conf, quando)
+            try:
+                contexto.registrar(USO,pub,quando,PLATAFORMAS,conferir)
+            except Exception:
+                pass # aprendizado auxiliar nunca altera autorização ou fila
+
             if not conf["pode_publicar"]:
                 return self._json({"ok": False, "erro": "a publicacao ainda tem pendencias", "conferencia": conf}, 400)
             fila = _ler(FILA, [])
@@ -212,6 +218,9 @@ class Tratador(BaseHTTPRequestHandler):
         if rota == "/api/aprendizado":
             return self._json({"ok": True, "plataformas": USO.sugerir("preparar", 8),
                                "horas": {p["id"]: USO.sugerir("plataforma:" + p["id"]) for p in PLATAFORMAS}})
+
+        if rota == "/api/aprendizado/contextual":
+            return self._json({"ok": True, "diagnostico": contexto.sugerir(USO,b.get("publicacao") or {},PLATAFORMAS)})
 
         if rota == "/api/aprendizado/exportar":
             return self._json({"ok": True, "eventos": USO.exportar_mnemos()})
