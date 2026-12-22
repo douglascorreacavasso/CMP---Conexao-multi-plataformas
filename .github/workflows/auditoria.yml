@@ -28,6 +28,9 @@ jobs:
       - name: Sintaxe de todos os .py
         run: python -m compileall -q . || true
 
+      - name: Testes
+        run: python -m unittest discover -s testes -v
+
       - name: Sintaxe dos .js (se houver Node)
         run: |
           if [ -f package.json ]; then

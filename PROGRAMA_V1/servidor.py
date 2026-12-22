@@ -19,6 +19,8 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from uso_do_grafo import UsoDoGrafo
+
 AQUI = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(AQUI, "web")
 DADOS = os.path.join(AQUI, "dados")
@@ -26,6 +28,9 @@ CONTAS = os.path.join(DADOS, "contas.json")
 PUBLICACOES = os.path.join(DADOS, "publicacoes.json")
 FILA = os.path.join(DADOS, "fila.json")
 PORTA = 8901
+# grafo de aprendizado na pasta de dados do usuario, nunca na pasta do programa
+USO = UsoDoGrafo(os.path.join(os.environ.get("CMP_DADOS") or os.path.join(
+    os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.local/share"), "CMP"), "grafo-aprendizado.sqlite"), "CMP")
 
 TIPO = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
@@ -98,6 +103,21 @@ def conferir(publicacao):
             avisos.append("%s: sem credencial cadastrada — vai ficar na fila aguardando" % p["nome"])
     return {"faltas": faltas, "impossiveis": impossiveis, "avisos": avisos,
             "pode_publicar": not faltas and not impossiveis, "plataformas": escolhidas}
+
+
+def aprender_agendamento(publicacao, conferencia, quando=""):
+    """preparar --agendar:plataforma--> agendado ou recusado. Guarda so plataforma e hora do dia, nunca o texto."""
+    nomes = {p["id"]: p["nome"] for p in PLATAFORMAS}
+    for pid in publicacao.get("plataformas") or []:
+        if pid not in nomes:
+            continue
+        ok = conferencia["pode_publicar"]
+        # recusa so e erro da plataforma que travou; as outras nao tem culpa
+        travou = any(m.startswith(nomes[pid] + ":") for m in conferencia["impossiveis"] + conferencia["faltas"])
+        if ok or travou:
+            USO.passo("agendar:" + pid, ok, origem="preparar", destino="agendado" if ok else "recusado")
+        if ok and len(quando) >= 13 and quando[11:13].isdigit():
+            USO.passo("hora:" + quando[11:13], True, origem="plataforma:" + pid, destino="agendado")
 
 
 class Tratador(BaseHTTPRequestHandler):
@@ -178,6 +198,7 @@ class Tratador(BaseHTTPRequestHandler):
             if not quando:
                 return self._json({"ok": False, "erro": "informe o dia e a hora"}, 400)
             conf = conferir(pub)
+            aprender_agendamento(pub, conf, quando)
             if not conf["pode_publicar"]:
                 return self._json({"ok": False, "erro": "a publicacao ainda tem pendencias", "conferencia": conf}, 400)
             fila = _ler(FILA, [])
@@ -187,6 +208,13 @@ class Tratador(BaseHTTPRequestHandler):
                              "estado": "agendado", "criado": time.strftime("%Y-%m-%d %H:%M")})
             _gravar(FILA, fila)
             return self._json({"ok": True, "fila": fila})
+
+        if rota == "/api/aprendizado":
+            return self._json({"ok": True, "plataformas": USO.sugerir("preparar", 8),
+                               "horas": {p["id"]: USO.sugerir("plataforma:" + p["id"]) for p in PLATAFORMAS}})
+
+        if rota == "/api/aprendizado/exportar":
+            return self._json({"ok": True, "eventos": USO.exportar_mnemos()})
 
         if rota == "/api/fila":
             fila = _ler(FILA, [])
